@@ -1,0 +1,84 @@
+// The scaffold's only window.
+//
+// No literal user facing text lives here (spec 0001): every string arrives as a
+// property set from the strings module in pass-core, so translating this app
+// later means rewriting one Rust module rather than every screen.
+
+import { Button, VerticalBox } from "std-widgets.slint";
+
+export component MainWindow inherits Window {
+    in property <string> window-title;
+    in property <string> heading;
+    in property <string> subheading;
+    in property <string> check-label;
+    in property <string> status-text;
+    in property <string> report-text;
+    in property <string> report-label;
+    in property <bool> checking;
+
+    callback check-requested();
+
+    title: root.window-title;
+    min-width: 520px;
+    min-height: 380px;
+    preferred-width: 660px;
+    preferred-height: 440px;
+    forward-focus: check-button;
+
+    VerticalBox {
+        padding: 20px;
+        spacing: 12px;
+
+        Text {
+            text: root.heading;
+            font-size: 22px;
+            font-weight: 700;
+            accessible-role: text;
+            accessible-label: root.heading;
+        }
+
+        Text {
+            text: root.subheading;
+            wrap: word-wrap;
+            accessible-role: text;
+            accessible-label: root.subheading;
+        }
+
+        check-button := Button {
+            text: root.check-label;
+            enabled: !root.checking;
+            clicked => {
+                root.check-requested();
+            }
+        }
+
+        Text {
+            text: root.status-text;
+            wrap: word-wrap;
+            accessible-role: text;
+            accessible-label: root.status-text;
+        }
+
+        Text {
+            text: root.report-label;
+            font-weight: 700;
+            accessible-role: text;
+            accessible-label: root.report-label;
+        }
+
+        // The report is read-only text, not a field, and it is deliberately not
+        // a TextEdit. A screen reader reads a Slint text element because its
+        // words become the accessible label; the text a TextEdit holds is its
+        // accessible *value*, and a value has nowhere to go on AT-SPI, so the
+        // report was announced as an empty read-only box on Linux. Announcing
+        // the result is half of what this screen exists to demonstrate.
+        Text {
+            vertical-stretch: 1;
+            wrap: word-wrap;
+            vertical-alignment: top;
+            text: root.report-text;
+            accessible-role: text;
+            accessible-label: root.report-text;
+        }
+    }
+}

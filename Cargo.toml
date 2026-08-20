@@ -1,0 +1,56 @@
+[workspace]
+resolver = "3"
+members = ["crates/pass-core", "crates/pass-gui"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+license = "GPL-3.0-only"
+repository = "https://github.com/sauravdev998/pass-gui"
+authors = ["pass GUI contributors"]
+
+# Pinned on purpose (spec 0001, version pinning policy): every bump is its own
+# deliberate commit, never a surprise on a runner nobody can attach a debugger to.
+[workspace.dependencies]
+slint = { version = "1.17.1", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "renderer-femtovg",
+    "renderer-software",
+    "accessibility",
+] }
+slint-build = "1.17.1"
+tokio = { version = "1.53.1", default-features = false }
+tokio-util = { version = "0.7.17", default-features = false }
+thiserror = "2.0.20"
+anyhow = "1.0.104"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", default-features = false }
+secrecy = "0.10.3"
+zeroize = "1.9.0"
+libc = "0.2"
+windows-sys = "0.61"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+expect_used = "warn"
+todo = "warn"
+redundant_clone = "warn"
+needless_collect = "warn"
+
+# The UI is not usable at a debug renderer's frame rate, and the probe timings
+# in a debug build say nothing useful. Optimise dependencies even in dev.
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+strip = true
+lto = "thin"
+codegen-units = 1
+panic = "abort"

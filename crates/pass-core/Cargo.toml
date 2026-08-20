@@ -1,0 +1,35 @@
+[package]
+name = "pass-core"
+description = "Headless core for pass GUI: store operations, the command layer, secret types. No UI, no display required."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+# rt: the runtime this crate owns on its own thread. process/io-util: every store
+# operation is a child process. time: timeouts. sync: the command channel.
+tokio = { workspace = true, features = ["rt", "process", "io-util", "time", "sync", "macros"] }
+tokio-util = { workspace = true, features = ["rt"] }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+# zeroize arrives through secrecy; SecretBox wipes its contents on drop.
+secrecy = { workspace = true }
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = [
+    "Win32_Foundation",
+    "Win32_System_Diagnostics_Debug",
+    "Win32_System_ErrorReporting",
+] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt", "macros", "process", "io-util", "time", "sync"] }
+
+[lints]
+workspace = true

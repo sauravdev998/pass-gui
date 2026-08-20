@@ -1,0 +1,6 @@
+# The version current on the day the scaffold ran, and therefore the stated
+# minimum supported Rust version (spec 0001). Bump deliberately, never drift.
+[toolchain]
+channel = "1.97.1"
+components = ["rustfmt", "clippy"]
+profile = "minimal"

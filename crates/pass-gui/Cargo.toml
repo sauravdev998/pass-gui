@@ -1,0 +1,25 @@
+[package]
+name = "pass-gui"
+description = "The window: Slint UI over the headless pass-core. Drawing only, no store logic."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+pass-core = { path = "../pass-core" }
+slint = { workspace = true }
+anyhow = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true, features = ["fmt", "env-filter", "ansi"] }
+
+[dev-dependencies]
+i-slint-backend-testing = "1.17.1"
+
+[build-dependencies]
+slint-build = { workspace = true }
+
+[lints]
+workspace = true

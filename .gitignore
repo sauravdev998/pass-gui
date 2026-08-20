@@ -1,0 +1,10 @@
+/target
+**/*.rs.bk
+.DS_Store
+
+# Agent Skills are restored from skills-lock.json, which is committed.
+# The skill bodies are vendored copies of other repos, and .claude/skills holds
+# symlinks that do not survive a Windows checkout. The lock file is the source
+# of truth; the contents are reinstallable.
+/.claude/skills/
+/.agents/skills/

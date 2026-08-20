@@ -1,0 +1,106 @@
+# Continuous integration is the only proof that Windows and macOS work, because
+# development happens on Linux (spec 0001). So every platform runs the same
+# thing: lint, build, and the whole test suite, including the tests that drive
+# a real child process and the one that drives the real window with no display.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# One run per branch; a new push makes the previous run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # A failed build should say so, not scroll a wall of noise.
+  RUST_BACKTRACE: 1
+
+jobs:
+  check:
+    name: ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      # One platform failing should not hide what the other two would have said.
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: Linux
+          - os: windows-latest
+            platform: Windows
+          - os: macos-latest
+            platform: macOS
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Slint links against fontconfig, and winit against xkbcommon and xcb.
+      # Windows and macOS have their equivalents already.
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y \
+            libfontconfig-dev \
+            libxkbcommon-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libwayland-dev
+
+      # No toolchain is named here on purpose: rust-toolchain.toml pins it, and
+      # rustup installs exactly that. Pinning it twice is how the two drift.
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Formatting
+        if: runner.os == 'Linux'
+        run: cargo fmt --all --check
+
+      - name: Lints
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Build
+        run: cargo build --workspace --locked
+
+      # Includes the headless core tests, which start the bundled helper as a
+      # real child process, and the window test, which needs no display.
+      - name: Tests
+        run: cargo test --workspace --locked
+
+  # The core has to compile and pass its tests with no display anywhere, on
+  # every platform. This job is what keeps that true: it never builds the UI
+  # crate, so a Slint dependency leaking into pass-core fails here.
+  headless-core:
+    name: Headless core (${{ matrix.platform }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: Linux
+          - os: windows-latest
+            platform: Windows
+          - os: macos-latest
+            platform: macOS
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the pinned toolchain
+        run: rustup show active-toolchain || rustup toolchain install
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Tests, with no UI crate built
+        run: cargo test -p pass-core --locked
